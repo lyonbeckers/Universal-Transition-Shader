@@ -4,6 +4,8 @@ uniform bool use_sprite_alpha = true;
 uniform bool use_transition_texture = false;
 uniform sampler2D transition_texture;
 uniform int transition_type: hint_enum("Basic", "Mask", "Shape", "Clock") = 0;
+uniform bool use_aspect_ratio = false;
+uniform vec2 aspect_ratio = vec2(1.0, 1.0);
 
 group_uniforms positioning;
 uniform vec2 position = vec2(0,0);
@@ -122,8 +124,8 @@ void fragment() {
 	vec2 uv_deriv = fwidth(UV); // derivate used for keeping mask texture size regardless of sprite ratio
 
 	vec2 mirrored_uv = apply_mirror(UV, global_x_mirror, global_y_mirror);
-
-	vec2 grid = mirrored_uv * grid_size;
+	vec2 scaled_uv = use_aspect_ratio ? use_actual_texture_size(mirrored_uv, aspect_ratio, uv_deriv * grid_size) : mirrored_uv;
+	vec2 grid = scaled_uv * grid_size;
 	vec2 offset_uv = grid + get_stagger_offset(grid);
 	vec2 grid_flipped_uv = get_grid_flip(offset_uv);
 	vec2 tiled_uv = fract(grid_flipped_uv);
